@@ -47,6 +47,7 @@ export function Header() {
                 src="/logo.webp"
                 alt=""
                 fill
+                unoptimized
                 className="object-cover"
                 priority
                 sizes="40px"

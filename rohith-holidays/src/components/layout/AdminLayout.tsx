@@ -58,7 +58,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         <div className="flex items-center justify-between h-16 px-4 border-b border-neutral-100">
           <Link href="/admin/dashboard" className="flex items-center gap-2" aria-label="Dashboard">
             <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-neutral-100 flex-shrink-0">
-              <Image src="/logo.webp" alt="" fill className="object-cover" sizes="36px" />
+              <Image src="/logo.webp" alt="" fill unoptimized className="object-cover" sizes="36px" />
             </div>
             {!collapsed && (
               <span className="font-heading font-semibold text-heading-sm text-neutral-900">

@@ -47,7 +47,7 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <Link href="/admin/dashboard" className="inline-flex items-center gap-2 mb-6">
             <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-neutral-100">
-              <Image src="/logo.webp" alt="" fill className="object-cover" sizes="48px" />
+              <Image src="/logo.webp" alt="" fill unoptimized className="object-cover" sizes="48px" />
             </div>
             <span className="font-heading font-bold text-heading-lg text-neutral-900">Rohith Holidays</span>
           </Link>

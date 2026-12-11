@@ -23,7 +23,7 @@ export function Hero() {
     );
   }
 
-  const heroImage = settings.hero_image || "/placeholder-trip.webp";
+  const heroImage = settings.hero_image || "/placeholder-trip.jpg";
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden" aria-labelledby="hero-title">

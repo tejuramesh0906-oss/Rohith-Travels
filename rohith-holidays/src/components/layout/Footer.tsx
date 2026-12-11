@@ -45,7 +45,7 @@ export function Footer() {
           <div className="xl:col-span-2 space-y-6">
             <Link href="/" className="flex items-center gap-2" aria-label={`${settings.agency_name} - Home`}>
               <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-neutral-800">
-                <Image src="/logo.webp" alt="" fill className="object-cover" sizes="40px" />
+                <Image src="/logo.webp" alt="" fill unoptimized className="object-cover" sizes="40px" />
               </div>
               <span className="font-heading font-semibold text-heading-md text-white">
                 {settings.agency_name}
