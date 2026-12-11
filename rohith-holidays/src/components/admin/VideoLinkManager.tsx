@@ -1,0 +1,220 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useForm, useFieldArray } from "react-hook-form";
+import { Plus, Trash2, ExternalLink, Video, Camera } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
+import type { Database } from "@/types/database";
+
+type TripVideoInsert = Database["public"]["Tables"]["trip_videos"]["Insert"];
+
+interface VideoLink {
+  id: string;
+  url: string;
+  platform: "youtube" | "instagram";
+  title: string | null;
+  sort_order: number;
+}
+
+interface VideoLinkManagerProps {
+  tripId: string;
+  isEditing?: boolean;
+}
+
+export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManagerProps) {
+  const [videos, setVideos] = useState<VideoLink[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const {
+    register,
+    control,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<{ videos: VideoLink[] }>({
+    defaultValues: { videos: [] },
+  });
+
+  const loadVideos = useCallback(async () => {
+    if (!tripId || !isEditing) return;
+    setLoading(true);
+    const supabase = createClient();
+    const { data } = await supabase
+      .from("trip_videos")
+      .select("*")
+      .eq("trip_id", tripId)
+      .order("sort_order");
+    if (data) setVideos(data);
+    setLoading(false);
+  }, [tripId, isEditing]);
+
+  useEffect(() => {
+    loadVideos();
+  }, [loadVideos]);
+
+  const detectPlatform = (url: string): "youtube" | "instagram" | null => {
+    if (url.includes("youtube.com") || url.includes("youtu.be")) return "youtube";
+    if (url.includes("instagram.com")) return "instagram";
+    return null;
+  };
+
+  const addVideo = () => {
+    setVideos((prev) => [
+      ...prev,
+      { id: `new-${Date.now()}`, url: "", platform: "youtube", title: "", sort_order: prev.length },
+    ]);
+  };
+
+  const removeVideo = (index: number) => {
+    const video = videos[index];
+    if (video.id.startsWith("new-")) {
+      setVideos((prev) => prev.filter((_, i) => i !== index));
+    } else {
+      deleteVideo(video.id);
+    }
+  };
+
+  const deleteVideo = async (id: string) => {
+    const supabase = createClient();
+    await supabase.from("trip_videos").delete().eq("id", id);
+    loadVideos();
+  };
+
+  const updateVideo = (index: number, field: keyof VideoLink, value: string) => {
+    setVideos((prev) =>
+      prev.map((v, i) => {
+        if (i !== index) return v;
+        const newVideo = { ...v, [field]: value };
+        if (field === "url") {
+          newVideo.platform = detectPlatform(value) || "youtube";
+        }
+        return newVideo;
+      })
+    );
+  };
+
+  const saveVideos = async () => {
+    if (!tripId) return;
+    const supabase = createClient();
+
+    for (const video of videos) {
+      if (video.id.startsWith("new-") && video.url) {
+        // @ts-ignore - Supabase type inference issue
+        await supabase.from("trip_videos").insert({
+          trip_id: tripId,
+          url: video.url,
+          platform: video.platform,
+          title: video.title,
+          sort_order: video.sort_order,
+        } as any);
+      } else if (!video.id.startsWith("new-")) {
+        await supabase
+          .from("trip_videos")
+          // @ts-ignore - Supabase type inference issue
+          .update({ url: video.url, platform: video.platform, title: video.title, sort_order: video.sort_order })
+          .eq("id", video.id);
+      }
+    }
+    loadVideos();
+  };
+
+  return (
+    <section className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="font-heading font-semibold text-heading-md text-neutral-900">Video Links</h3>
+        <Button variant="outline" size="sm" onClick={addVideo}>
+          <Plus className="w-4 h-4" /> Add Video
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="space-y-4">
+          {[0, 1].map((i) => (
+            <div key={i} className="animate-pulse bg-neutral-100 rounded-xl h-32" />
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="space-y-4">
+            {videos.map((video, index) => (
+              <div
+                key={video.id}
+                className="bg-white border border-neutral-200 rounded-xl p-4 space-y-4"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 space-y-3">
+                    <Input
+                      label="Video URL"
+                      placeholder="https://youtube.com/watch?v=... or https://instagram.com/reel/..."
+                      value={video.url}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateVideo(index, "url", e.target.value)}
+                      error={errors.videos?.[index]?.url?.message}
+                    />
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Select
+                        label="Platform"
+                        value={video.platform}
+                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => updateVideo(index, "platform", e.target.value as "youtube" | "instagram")}
+                        options={[
+                          { value: "youtube", label: "YouTube" },
+                          { value: "instagram", label: "Instagram" },
+                        ]}
+                      />
+
+                      <Input
+                        label="Title (optional)"
+                        placeholder="e.g., Trip highlights"
+                        value={video.title ?? ""}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateVideo(index, "title", e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-end gap-2">
+                    {video.url && (
+                      <a
+                        href={video.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-body-sm font-medium text-primary-700 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors"
+                      >
+                        {video.platform === "youtube" ? <Video className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeVideo(index)}
+                      className="text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {videos.length === 0 && (
+            <div className="text-center py-8 bg-neutral-50 rounded-xl border border-neutral-200">
+              <p className="text-body text-neutral-500">No videos added yet. Click "Add Video" to get started.</p>
+            </div>
+          )}
+
+          <div className="flex justify-end">
+            <Button variant="primary" onClick={saveVideos} disabled={videos.length === 0}>
+              Save Videos
+            </Button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
