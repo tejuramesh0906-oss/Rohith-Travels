@@ -59,6 +59,9 @@ npm install
    - `supabase/migrations/002_rls_policies.sql`
    - `supabase/migrations/003_storage_buckets.sql`
    - `supabase/migrations/004_seed_data.sql`
+   - `supabase/migrations/005_trip_insert_policy.sql`
+   - `supabase/migrations/006_comprehensive_rls_policies.sql`
+   For an existing Supabase project that already ran the earlier migrations, run any missing migration files in order. In particular, run `006_comprehensive_rls_policies.sql` in the Supabase SQL Editor to update the live row-level security rules.
 3. Enable Email/Password auth in Authentication → Providers
 4. Create storage buckets: `trip-photos` and `hero-images` (public)
 5. Create an admin user: Authentication → Users → Invite User (use your email)

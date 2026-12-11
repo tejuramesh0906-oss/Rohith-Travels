@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/Select";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/types/database";
+import { toast } from "@/components/ui/Toast";
 
 type TripVideoInsert = Database["public"]["Tables"]["trip_videos"]["Insert"];
 
@@ -28,6 +29,7 @@ interface VideoLinkManagerProps {
 export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManagerProps) {
   const [videos, setVideos] = useState<VideoLink[]>([]);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const {
     register,
@@ -100,33 +102,40 @@ export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManager
   const saveVideos = async () => {
     if (!tripId) return;
     const supabase = createClient();
-
-    for (const video of videos) {
-      if (video.id.startsWith("new-") && video.url) {
-        // @ts-ignore - Supabase type inference issue
-        await supabase.from("trip_videos").insert({
-          trip_id: tripId,
-          url: video.url,
-          platform: video.platform,
-          title: video.title,
-          sort_order: video.sort_order,
-        } as any);
-      } else if (!video.id.startsWith("new-")) {
-        await supabase
-          .from("trip_videos")
-          // @ts-ignore - Supabase type inference issue
-          .update({ url: video.url, platform: video.platform, title: video.title, sort_order: video.sort_order })
-          .eq("id", video.id);
+    setSaving(true);
+    try {
+      for (const video of videos) {
+        if (video.id.startsWith("new-") && video.url) {
+          const { error } = await supabase.from("trip_videos").insert({
+            trip_id: tripId,
+            url: video.url,
+            platform: video.platform,
+            title: video.title,
+            sort_order: video.sort_order,
+          });
+          if (error) throw error;
+        } else if (!video.id.startsWith("new-")) {
+          const { error } = await supabase
+            .from("trip_videos")
+            .update({ url: video.url, platform: video.platform, title: video.title, sort_order: video.sort_order })
+            .eq("id", video.id);
+          if (error) throw error;
+        }
       }
+      toast({ title: "Videos saved", message: "The trip video links have been updated.", type: "success" });
+      await loadVideos();
+    } catch (error) {
+      toast({ title: "Could not save videos", message: error instanceof Error ? error.message : "Please try again.", type: "error" });
+    } finally {
+      setSaving(false);
     }
-    loadVideos();
   };
 
   return (
     <section className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="font-heading font-semibold text-heading-md text-neutral-900">Video Links</h3>
-        <Button variant="outline" size="sm" onClick={addVideo}>
+        <Button type="button" variant="outline" size="sm" onClick={addVideo} disabled={!tripId}>
           <Plus className="w-4 h-4" /> Add Video
         </Button>
       </div>
@@ -149,7 +158,7 @@ export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManager
                   <div className="flex-1 space-y-3">
                     <Input
                       label="Video URL"
-                      placeholder="https://youtube.com/watch?v=... or https://instagram.com/reel/..."
+                      placeholder="https://youtube.com/watch?v=..."
                       value={video.url}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateVideo(index, "url", e.target.value)}
                       error={errors.videos?.[index]?.url?.message}
@@ -162,7 +171,9 @@ export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManager
                         onChange={(e: React.ChangeEvent<HTMLSelectElement>) => updateVideo(index, "platform", e.target.value as "youtube" | "instagram")}
                         options={[
                           { value: "youtube", label: "YouTube" },
-                          { value: "instagram", label: "Instagram" },
+                          ...(video.id.startsWith("new-")
+                            ? []
+                            : [{ value: "instagram", label: "Instagram" }]),
                         ]}
                       />
 
@@ -202,14 +213,16 @@ export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManager
             ))}
           </div>
 
-          {videos.length === 0 && (
+          {!tripId && <p className="text-body-sm text-neutral-500">Create the trip first, then add its video links from the edit page.</p>}
+
+          {videos.length === 0 && tripId && (
             <div className="text-center py-8 bg-neutral-50 rounded-xl border border-neutral-200">
               <p className="text-body text-neutral-500">No videos added yet. Click "Add Video" to get started.</p>
             </div>
           )}
 
           <div className="flex justify-end">
-            <Button variant="primary" onClick={saveVideos} disabled={videos.length === 0}>
+            <Button type="button" variant="primary" onClick={saveVideos} disabled={!tripId || videos.length === 0} loading={saving}>
               Save Videos
             </Button>
           </div>

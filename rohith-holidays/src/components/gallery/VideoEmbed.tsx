@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Play, Video, Camera } from "lucide-react";
+import { Play, Video } from "lucide-react";
 import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
 
 interface VideoEmbedProps {
   url: string;
@@ -18,7 +17,9 @@ function getVideoId(url: string, platform: "youtube" | "instagram"): string | nu
     return match ? match[1] : null;
   }
   if (platform === "instagram") {
-    const regex = /instagram\.com\/(?:p|reel|tv)\/([^"\/\s?]+)/;
+    // Accept both Instagram's singular /reel/ URLs and the plural /reels/
+    // form returned by some share links.
+    const regex = /instagram\.com\/(?:p|reels?|tv)\/([^"\/\s?]+)/i;
     const match = url.match(regex);
     return match ? match[1] : null;
   }
@@ -104,25 +105,18 @@ export function VideoEmbed({ url, platform, title }: VideoEmbedProps) {
   }
 
   if (platform === "instagram") {
+    const embedUrl = `https://www.instagram.com/reel/${videoId}/embed/`;
+
     return (
-      <div className="relative aspect-video rounded-2xl overflow-hidden bg-neutral-100">
-        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-20 h-20 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-float hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-black"
-            aria-label={`View on Instagram: ${title || "Video"}`}
-          >
-            <Play className="w-8 h-8 text-neutral-900 ml-1" aria-hidden="true" />
-          </a>
-        </div>
-        <div className="absolute bottom-3 left-3 right-3">
-          <div className="flex items-center gap-2 bg-black/60 backdrop-blur-sm px-3 py-1.5 rounded-full text-white text-body-sm max-w-xs">
-            <Camera className="w-4 h-4" aria-hidden="true" />
-            <span className="truncate">{title || "Instagram Reel"}</span>
-          </div>
-        </div>
+      <div className="mx-auto w-full max-w-[405px] overflow-hidden rounded-2xl bg-neutral-100">
+        <iframe
+          src={embedUrl}
+          title={title || "Instagram Reel"}
+          className="h-[min(720px,160vw)] w-full border-0"
+          loading="lazy"
+          allow="autoplay; encrypted-media; picture-in-picture;"
+          allowFullScreen
+        />
       </div>
     );
   }

@@ -49,24 +49,21 @@ export async function POST(request: NextRequest) {
     const message = buildWhatsAppMessage(whatsappData, settings.whatsapp_template || "");
     const whatsappUrl = createWhatsAppUrl(settings.whatsapp_number || "", message);
 
-    // @ts-ignore - Supabase type inference issue
-    const { data: booking, error } = await supabase
+    const { error } = await supabase
       .from("bookings")
       .insert({
         trip_id: validation.data.trip_id,
         name: validation.data.name,
         phone: validation.data.phone,
         seats: validation.data.seats,
-        status: "pending",
-      } as any)
-      .select()
-      .single();
+        message: null,
+      });
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ booking, whatsappUrl });
+    return NextResponse.json({ whatsappUrl });
   } catch (error) {
     console.error("Booking error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

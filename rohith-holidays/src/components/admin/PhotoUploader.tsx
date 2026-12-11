@@ -166,6 +166,7 @@ export function PhotoUploader({ tripId, isEditing = false }: PhotoUploaderProps)
     onDrop,
     accept: { "image/*": [] },
     maxFiles: 20,
+    disabled: !tripId,
     noClick: false,
     noKeyboard: false,
   });
@@ -270,7 +271,7 @@ export function PhotoUploader({ tripId, isEditing = false }: PhotoUploaderProps)
             <Upload className="w-8 h-8" aria-hidden="true" />
           </div>
           <p className="text-body text-neutral-600 mb-1">
-            {isDragActive ? "Drop images here..." : "Drag & drop photos here, or click to browse"}
+            {!tripId ? "Create the trip first, then upload photos from its edit page." : isDragActive ? "Drop images here..." : "Drag & drop photos here, or click to browse"}
           </p>
           <p className="text-body-sm text-neutral-400">
             Max 1600px width • WebP • Auto-compressed • Max 20 photos

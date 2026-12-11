@@ -3,6 +3,7 @@
 import { PhotoCarousel } from "@/components/trips/PhotoCarousel";
 import { Itinerary } from "@/components/trips/Itinerary";
 import { InclusionsExclusions } from "@/components/trips/InclusionsExclusions";
+import { VideoEmbed } from "@/components/gallery/VideoEmbed";
 import { PackList } from "@/components/trips/PackList";
 import { BookNowSticky } from "@/components/trips/BookNowSticky";
 import { usePublicSettings } from "@/hooks/useSettings";
@@ -79,6 +80,23 @@ export function TripDetailClient({ trip }: TripDetailClientProps) {
 
         {trip.itinerary && <Itinerary itinerary={trip.itinerary} />}
         <InclusionsExclusions inclusions={trip.inclusions} exclusions={trip.exclusions} />
+        {trip.videos.length > 0 && (
+          <section className="mt-12" aria-labelledby="trip-videos-heading">
+            <h2 id="trip-videos-heading" className="font-heading font-bold text-heading-lg text-neutral-900 mb-6">
+              Trip Videos
+            </h2>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {trip.videos.map((video, index) => (
+                <VideoEmbed
+                  key={`${video.url}-${index}`}
+                  url={video.url}
+                  platform={video.platform === "instagram" ? "instagram" : "youtube"}
+                  title={video.title || `Trip video ${index + 1}`}
+                />
+              ))}
+            </div>
+          </section>
+        )}
         <PackList packList={trip.pack_list} />
 
         <BookNowSticky trip={trip} settings={settings} />

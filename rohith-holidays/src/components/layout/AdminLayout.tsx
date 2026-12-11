@@ -49,7 +49,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
       <aside
         className={cn(
-          "fixed lg:static inset-y-0 left-0 z-50 bg-white border-r border-neutral-200 transition-all duration-300 flex flex-col",
+          "fixed inset-y-0 left-0 z-50 bg-white border-r border-neutral-200 transition-all duration-300 flex flex-col",
           collapsed ? "w-20" : "w-64",
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
