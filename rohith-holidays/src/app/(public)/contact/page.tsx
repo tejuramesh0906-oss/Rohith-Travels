@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type SVGProps } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -12,12 +12,23 @@ import { Textarea } from "@/components/ui/Input";
 import { usePublicSettings } from "@/hooks/useSettings";
 import { toast } from "@/components/ui/Toast";
 import { contactSchema } from "@/lib/validations";
+import { createWhatsAppUrl } from "@/lib/whatsapp";
 
 type ContactFormData = z.infer<typeof contactSchema>;
 
+function InstagramIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" {...props}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 const getSocialIcon = (label: string) => {
   switch (label) {
-    case "Instagram": return Camera;
+    case "Instagram": return InstagramIcon;
     case "Facebook": return Globe;
     case "YouTube": return Video;
     default: return Globe;
@@ -37,25 +48,22 @@ export default function ContactPage() {
     resolver: zodResolver(contactSchema),
   });
 
-  const onSubmit = async (data: ContactFormData) => {
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+  const onSubmit = (data: ContactFormData) => {
+    const message = [
+      "Hi Rohith Holidays, I have a contact enquiry:",
+      "",
+      `Name: ${data.name}`,
+      `Email: ${data.email}`,
+      `Phone: ${data.phone}`,
+      `Subject: ${data.subject}`,
+      "",
+      `Message: ${data.message}`,
+    ].join("\n");
 
-      if (response.ok) {
-        setSubmitted(true);
-        reset();
-        toast({ title: "Message sent!", message: "We'll get back to you within 24 hours.", type: "success" });
-      } else {
-        const result = await response.json().catch(() => null);
-        toast({ title: "Failed to send", message: result?.error || "Please try again later.", type: "error" });
-      }
-    } catch {
-      toast({ title: "Error", message: "Something went wrong. Please try again.", type: "error" });
-    }
+    window.open(createWhatsAppUrl(settings.whatsapp_number, message), "_blank", "noopener,noreferrer");
+    setSubmitted(true);
+    reset();
+    toast({ title: "WhatsApp opened", message: "Review your message and tap Send in WhatsApp to deliver it.", type: "success" });
   };
 
   if (submitted) {
@@ -66,8 +74,8 @@ export default function ContactPage() {
             <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-100 flex items-center justify-center">
               <CheckCircle className="w-10 h-10 text-green-600" />
             </motion.div>
-            <h1 className="font-heading font-bold text-heading-lg text-neutral-900 mb-3">Message Sent!</h1>
-            <p className="text-body-lg text-neutral-500 mb-8">Thank you for reaching out. We'll get back to you within 24 hours.</p>
+            <h1 className="font-heading font-bold text-heading-lg text-neutral-900 mb-3">Continue in WhatsApp</h1>
+            <p className="text-body-lg text-neutral-500 mb-8">Your message is ready in WhatsApp. Tap Send there to deliver it to our team.</p>
             <Button onClick={() => setSubmitted(false)}>Send Another Message</Button>
           </div>
         </div>

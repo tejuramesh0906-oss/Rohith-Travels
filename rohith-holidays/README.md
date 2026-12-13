@@ -61,9 +61,12 @@ npm install
    - `supabase/migrations/004_seed_data.sql`
    - `supabase/migrations/005_trip_insert_policy.sql`
    - `supabase/migrations/006_comprehensive_rls_policies.sql`
-   For an existing Supabase project that already ran the earlier migrations, run any missing migration files in order. In particular, run `006_comprehensive_rls_policies.sql` in the Supabase SQL Editor to update the live row-level security rules.
+   - `supabase/migrations/007_hero_video_uploads.sql`
+   - `supabase/migrations/008_hero_video_timestamps.sql`
+   - `supabase/migrations/009_increase_hero_video_upload_limit.sql`
+   For an existing Supabase project that already ran the earlier migrations, run any missing migration files in order. In particular, run `006_comprehensive_rls_policies.sql`, `007_hero_video_uploads.sql`, `008_hero_video_timestamps.sql`, and `009_increase_hero_video_upload_limit.sql` in the Supabase SQL Editor to update the live row-level security rules and configure homepage video uploads, trimming, and the 100 MiB upload limit.
 3. Enable Email/Password auth in Authentication → Providers
-4. Create storage buckets: `trip-photos` and `hero-images` (public)
+4. Create storage buckets: `trip-photos`, `hero-images`, and `hero-videos` (public). Migration 007 creates the `hero-videos` bucket and its policies.
 5. Create an admin user: Authentication → Users → Invite User (use your email)
 
 ### 3. Configure Environment Variables

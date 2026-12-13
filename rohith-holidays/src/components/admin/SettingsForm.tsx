@@ -12,23 +12,27 @@ import { DEFAULT_SETTINGS } from "@/types/settings";
 import { cn } from "@/lib/utils";
 import type { Database } from "@/types/database";
 import { toast } from "@/components/ui/Toast";
+import { STORAGE_BUCKETS } from "@/lib/constants";
 
 type SettingsInsert = Database["public"]["Tables"]["settings"]["Insert"];
 
 export function SettingsForm() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingHeroVideo, setUploadingHeroVideo] = useState(false);
 
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<SettingsFormData>({
     resolver: zodResolver(settingsSchema) as any,
     defaultValues: DEFAULT_SETTINGS,
   });
+  const heroVideoFileUrl = watch("hero_video_file_url");
 
   useEffect(() => {
     loadSettings();
@@ -56,7 +60,7 @@ export function SettingsForm() {
       const supabase = createClient();
       const updates = Object.entries(data).map(([key, value]) =>
         // @ts-ignore - Supabase type inference issue
-        supabase.from("settings").upsert({ key, value, updated_at: new Date().toISOString() })
+        supabase.from("settings").upsert({ key, value: value ?? "", updated_at: new Date().toISOString() })
       );
       const results = await Promise.all(updates);
       const failed = results.find((result) => result.error);
@@ -66,6 +70,42 @@ export function SettingsForm() {
       toast({ title: "Could not save settings", message: error instanceof Error ? error.message : "Please try again.", type: "error" });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const uploadHeroVideo = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+
+    const allowedTypes = ["video/mp4", "video/webm"];
+    const maxFileSize = 100 * 1024 * 1024;
+    if (!allowedTypes.includes(file.type)) {
+      toast({ title: "Unsupported video format", message: "Choose an MP4 or WebM video.", type: "error" });
+      return;
+    }
+    if (file.size > maxFileSize) {
+      toast({ title: "Video is too large", message: "Choose a video no larger than 100 MB.", type: "error" });
+      return;
+    }
+
+    setUploadingHeroVideo(true);
+    try {
+      const supabase = createClient();
+      const extension = file.type === "video/webm" ? "webm" : "mp4";
+      const filePath = `homepage/${crypto.randomUUID()}.${extension}`;
+      const { error } = await supabase.storage
+        .from(STORAGE_BUCKETS.HERO_VIDEOS)
+        .upload(filePath, file, { cacheControl: "31536000", contentType: file.type, upsert: false });
+
+      if (error) throw error;
+      const { data } = supabase.storage.from(STORAGE_BUCKETS.HERO_VIDEOS).getPublicUrl(filePath);
+      setValue("hero_video_file_url", data.publicUrl, { shouldDirty: true, shouldValidate: true });
+      toast({ title: "Video uploaded", message: "Save settings to use it as the homepage background.", type: "success" });
+    } catch (error) {
+      toast({ title: "Could not upload video", message: error instanceof Error ? error.message : "Please try again.", type: "error" });
+    } finally {
+      setUploadingHeroVideo(false);
     }
   };
 
@@ -111,6 +151,56 @@ export function SettingsForm() {
           {...register("address")}
           rows={3}
         />
+
+        <div className="space-y-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+          <Input
+            label="Homepage hero YouTube video URL"
+            type="url"
+            placeholder="https://www.youtube.com/watch?v=..."
+            error={errors.hero_video_url?.message}
+            {...register("hero_video_url")}
+            helperText="Paste a YouTube watch, youtu.be, Shorts, or embed link. If set, this plays instead of the uploaded file. YouTube branding may still appear."
+          />
+          <div>
+            <label htmlFor="hero-video-upload" className="block text-body-sm font-medium text-neutral-700 mb-1.5">
+              Upload homepage background video
+            </label>
+            <input
+              id="hero-video-upload"
+              type="file"
+              accept="video/mp4,video/webm"
+              onChange={uploadHeroVideo}
+              disabled={uploadingHeroVideo}
+              className="block w-full text-body-sm text-neutral-600 file:mr-4 file:rounded-lg file:border-0 file:bg-primary-100 file:px-4 file:py-2 file:font-medium file:text-primary-800 hover:file:bg-primary-200 disabled:opacity-60"
+            />
+            <p className="mt-1.5 text-body-sm text-neutral-500">Upload an MP4 or WebM up to 100 MB. Uploaded files play muted without YouTube overlays or controls; a YouTube URL cannot provide that clean background.</p>
+          </div>
+          {uploadingHeroVideo && <p className="text-body-sm text-primary-700">Uploading video...</p>}
+          {heroVideoFileUrl && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-3">
+              <span className="text-body-sm text-green-700">A background video is uploaded and ready.</span>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setValue("hero_video_file_url", "", { shouldDirty: true })}>
+                Remove video
+              </Button>
+            </div>
+          )}
+          <input type="hidden" {...register("hero_video_file_url")} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Video start time (optional)"
+              placeholder="00:00:00"
+              error={errors.hero_video_start_time?.message}
+              {...register("hero_video_start_time")}
+            />
+            <Input
+              label="Video end time (optional)"
+              placeholder="00:00:20"
+              error={errors.hero_video_end_time?.message}
+              {...register("hero_video_end_time")}
+            />
+          </div>
+          <p className="text-body-sm text-neutral-500">These times apply to the active hero video. Enter HH:MM:SS; leave both blank to loop the full video. The chosen segment will loop.</p>
+        </div>
       </section>
 
       <section className="space-y-6">
@@ -217,7 +307,7 @@ export function SettingsForm() {
       </section>
 
       <div className="flex justify-end gap-4 pt-6 border-t border-neutral-100">
-        <Button type="submit" variant="primary" loading={isSubmitting || saving} size="lg">
+        <Button type="submit" variant="primary" loading={isSubmitting || saving} disabled={uploadingHeroVideo} size="lg">
           Save Settings
         </Button>
       </div>

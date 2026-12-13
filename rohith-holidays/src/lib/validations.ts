@@ -56,6 +56,13 @@ export const tripSchema = z.object({
 
 export type TripFormData = z.infer<typeof tripSchema>;
 
+const heroVideoTimestampSchema = z.string().regex(/^$|^\d+:[0-5]\d:[0-5]\d$/, "Use HH:MM:SS format");
+const timestampSeconds = (value: string) => {
+  if (!value) return 0;
+  const [hours, minutes, seconds] = value.split(":").map(Number);
+  return hours * 3600 + minutes * 60 + seconds;
+};
+
 export const settingsSchema = z.object({
   agency_name: z.string().min(1, "Agency name is required"),
   tagline: z.string().min(1, "Tagline is required"),
@@ -65,11 +72,18 @@ export const settingsSchema = z.object({
   contact_phone: z.string().min(1, "Phone is required"),
   address: z.string().min(1, "Address is required"),
   instagram_url: z.string().url("Invalid URL").min(1, "URL is required"),
-  facebook_url: z.string().url("Invalid URL").nullable(),
-  youtube_url: z.string().url("Invalid URL").nullable(),
+  facebook_url: z.union([z.string().url("Invalid URL"), z.literal("")]).nullable().optional(),
+  youtube_url: z.union([z.string().url("Invalid URL"), z.literal("")]).nullable().optional(),
+  hero_video_url: z.string().url("Invalid YouTube URL").or(z.literal("")).nullable().optional(),
+  hero_video_file_url: z.string().url("Invalid video URL").or(z.literal("")).nullable().optional(),
+  hero_video_start_time: heroVideoTimestampSchema.optional(),
+  hero_video_end_time: heroVideoTimestampSchema.optional(),
   currency: z.string().min(1, "Currency is required").default("INR"),
   currency_symbol: z.string().min(1, "Currency symbol is required").default("₹"),
-});
+}).refine(
+  (settings) => !settings.hero_video_end_time || timestampSeconds(settings.hero_video_end_time) > timestampSeconds(settings.hero_video_start_time || ""),
+  { message: "End time must be after start time", path: ["hero_video_end_time"] }
+);
 
 export type SettingsFormData = z.infer<typeof settingsSchema>;
 

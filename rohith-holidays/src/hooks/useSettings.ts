@@ -83,6 +83,10 @@ export function usePublicSettings() {
           "facebook_url",
           "youtube_url",
           "hero_image",
+          "hero_video_url",
+          "hero_video_file_url",
+          "hero_video_start_time",
+          "hero_video_end_time",
           "currency",
           "currency_symbol",
         ]);

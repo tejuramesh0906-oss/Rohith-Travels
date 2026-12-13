@@ -14,6 +14,7 @@ interface TripDetailClientProps {
     id: string;
     title: string;
     slug: string;
+    status: "upcoming" | "completed";
     destination: string;
     start_date: string;
     end_date: string;
@@ -99,7 +100,7 @@ export function TripDetailClient({ trip }: TripDetailClientProps) {
         )}
         <PackList packList={trip.pack_list} />
 
-        <BookNowSticky trip={trip} settings={settings} />
+        {trip.status === "upcoming" && <BookNowSticky trip={trip} settings={settings} />}
       </div>
     </article>
   );

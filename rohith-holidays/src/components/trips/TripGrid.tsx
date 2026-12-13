@@ -18,9 +18,10 @@ interface TripGridProps {
   }[];
   loading?: boolean;
   emptyMessage?: string;
+  isCompleted?: boolean;
 }
 
-export function TripGrid({ trips, loading = false, emptyMessage = "No trips found" }: TripGridProps) {
+export function TripGrid({ trips, loading = false, emptyMessage = "No trips found", isCompleted = false }: TripGridProps) {
   if (loading) {
     return (
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="status" aria-label="Loading trips">
@@ -48,7 +49,7 @@ export function TripGrid({ trips, loading = false, emptyMessage = "No trips foun
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="list" aria-label="Trip listings">
       {trips.map((trip) => (
-        <TripCard key={trip.id} trip={trip} />
+        <TripCard key={trip.id} trip={trip} isCompleted={isCompleted} />
       ))}
     </div>
   );

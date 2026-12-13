@@ -14,6 +14,10 @@ export interface SettingsKeys {
   facebook_url: string | null;
   youtube_url: string | null;
   hero_image: string | null;
+  hero_video_url: string | null;
+  hero_video_file_url: string | null;
+  hero_video_start_time: string;
+  hero_video_end_time: string;
   currency: string;
   currency_symbol: string;
 }
@@ -31,6 +35,10 @@ export const DEFAULT_SETTINGS: SettingsKeys = {
   facebook_url: null,
   youtube_url: null,
   hero_image: null,
+  hero_video_url: null,
+  hero_video_file_url: null,
+  hero_video_start_time: "",
+  hero_video_end_time: "",
   currency: "INR",
   currency_symbol: "₹",
 };
@@ -54,6 +62,10 @@ export function getSettingsObject(settings: Settings[]): SettingsKeys {
     facebook_url: getSetting(settings, "facebook_url", DEFAULT_SETTINGS.facebook_url),
     youtube_url: getSetting(settings, "youtube_url", DEFAULT_SETTINGS.youtube_url),
     hero_image: getSetting(settings, "hero_image", DEFAULT_SETTINGS.hero_image),
+    hero_video_url: getSetting(settings, "hero_video_url", DEFAULT_SETTINGS.hero_video_url),
+    hero_video_file_url: getSetting(settings, "hero_video_file_url", DEFAULT_SETTINGS.hero_video_file_url),
+    hero_video_start_time: getSetting(settings, "hero_video_start_time", DEFAULT_SETTINGS.hero_video_start_time),
+    hero_video_end_time: getSetting(settings, "hero_video_end_time", DEFAULT_SETTINGS.hero_video_end_time),
     currency: getSetting(settings, "currency", DEFAULT_SETTINGS.currency),
     currency_symbol: getSetting(settings, "currency_symbol", DEFAULT_SETTINGS.currency_symbol),
   };

@@ -1,6 +1,7 @@
 export const STORAGE_BUCKETS = {
   TRIP_PHOTOS: "trip-photos",
   HERO_IMAGES: "hero-images",
+  HERO_VIDEOS: "hero-videos",
 } as const;
 
 export const TRIP_STATUS = {

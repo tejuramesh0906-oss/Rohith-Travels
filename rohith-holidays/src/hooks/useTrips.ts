@@ -28,7 +28,7 @@ export function useTrips(options: UseTripsOptions = {}) {
           photos:trip_photos(*),
           videos:trip_videos(*)
         `)
-        .order("start_date", { ascending: true });
+        .order("start_date", { ascending: options.status !== "completed" });
 
       if (options.status) {
         query = query.eq("status", options.status);

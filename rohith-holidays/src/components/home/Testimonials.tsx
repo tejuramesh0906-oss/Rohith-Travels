@@ -6,36 +6,36 @@ import { cn } from "@/lib/utils";
 
 const testimonials = [
   {
-    name: "Priya Sharma",
-    location: "Bangalore",
-    trip: "Kashmir Great Lakes Trek",
+    name: "Ananya Rao",
+    location: "Bengaluru",
+    trip: "Udupi Coastal Trip",
     rating: 5,
-    text: "Absolutely magical experience! The team took care of every detail - from comfortable camping to delicious local meals. Our guide knew the mountains like the back of his hand. The views at each lake were more stunning than the last.",
-    avatar: "PS",
+    text: "Our Udupi trip was a lovely mix of temple visits, beach time, and local food. The schedule felt relaxed, and having transport arranged between stops made the whole trip easy to enjoy.",
+    avatar: "AR",
   },
   {
-    name: "Rajesh & Family",
-    location: "Mumbai",
-    trip: "Kerala Backwaters & Munnar",
+    name: "Vikram Hegde",
+    location: "Bengaluru",
+    trip: "Shirdi Pilgrimage",
     rating: 5,
-    text: "Perfect family vacation! The houseboat stay was incredible, and the kids loved the tea plantation visit. Rohith Holidays customized everything for our multi-generational group. Stress-free planning, unforgettable memories.",
-    avatar: "RF",
+    text: "The Shirdi trip was peaceful and well organized. The travel arrangements and timings were clear, which helped us focus on our darshan and spend time together as a family.",
+    avatar: "VH",
   },
   {
-    name: "Amit Singh",
-    location: "Delhi",
-    trip: "Spiti Valley Expedition",
+    name: "Meera Iyer",
+    location: "Bengaluru",
+    trip: "Kerala Holiday",
     rating: 5,
-    text: "Spiti had been on my bucket list for years. The itinerary was perfectly paced - challenging enough to be rewarding, with enough rest days. The homestays were authentic and the local food was amazing. Highly recommend!",
+    text: "Kerala was beautiful, from the backwaters to the green hills. We appreciated the comfortable pace, helpful local guidance, and time to enjoy each place without feeling rushed.",
+    avatar: "MI",
+  },
+  {
+    name: "Arjun Shetty",
+    location: "Bengaluru",
+    trip: "Bombay City Trip",
+    rating: 5,
+    text: "The Bombay trip was full of energy and great sights. The city highlights were planned thoughtfully, and the transport between stops helped us make the most of our time.",
     avatar: "AS",
-  },
-  {
-    name: "Sarah & David",
-    location: "London, UK",
-    trip: "Rajasthan Royal Heritage",
-    rating: 5,
-    text: "From the moment we landed, everything was seamless. The palace hotels were breathtaking, our driver was knowledgeable and safe, and the cultural experiences were authentic. Best trip we've ever taken!",
-    avatar: "SD",
   },
 ];
 
@@ -48,7 +48,7 @@ export function Testimonials() {
             Traveler Stories
           </h2>
           <p className="text-body-lg text-neutral-500 mt-3">
-            Real experiences from real travelers
+            Sample traveler stories from Udupi, Shirdi, Kerala, and Bombay
           </p>
         </div>
 

@@ -6,9 +6,7 @@ export default function AboutPage() {
   const { settings } = usePublicSettings();
 
   const team = [
-    { name: "Rohith", role: "Founder & Lead Guide", bio: "Born and raised in the mountains, Rohith has spent 15+ years exploring the hidden trails of India. His passion for authentic travel experiences led to founding Rohith Holidays.", avatar: "R" },
-    { name: "Priya", role: "Operations Manager", bio: "With a background in hospitality and logistics, Priya ensures every trip runs seamlessly. She coordinates with local partners and handles all the details so travelers don't have to.", avatar: "P" },
-    { name: "Arjun", role: "Senior Guide", bio: "A certified mountaineer and naturalist, Arjun knows the flora, fauna, and folklore of every region we visit. His stories bring the landscape to life.", avatar: "A" },
+    { name: "Chethan V Kumar", role: "Founder and Trip Organiser", bio: "Chethan organises Rohith Holidays trips and helps travellers plan their journeys.", avatar: "CVK" },
   ];
 
   const values = [
@@ -77,9 +75,9 @@ export default function AboutPage() {
           <h2 className="font-heading font-bold text-heading-lg text-neutral-900 text-center mb-12">
             Meet the Team
           </h2>
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-8">
             {team.map((member) => (
-              <div key={member.name} className="bg-white rounded-2xl p-6 shadow-card text-center">
+              <div key={member.name} className="mx-auto w-full max-w-md bg-white rounded-2xl p-6 shadow-card text-center">
                 <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-heading font-bold text-3xl">
                   {member.avatar}
                 </div>
