@@ -41,9 +41,9 @@ const testimonials = [
 
 export function Testimonials() {
   return (
-    <section className="py-16 lg:py-24 bg-neutral-50" aria-labelledby="testimonials-heading">
+    <section className="py-12 sm:py-16 lg:py-24 bg-neutral-50" aria-labelledby="testimonials-heading">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16">
+        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
           <h2 id="testimonials-heading" className="font-heading font-bold text-heading-lg text-neutral-900">
             Traveler Stories
           </h2>
@@ -60,7 +60,7 @@ export function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ delay: index * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-shadow duration-300 h-full flex flex-col"
+              className="bg-white rounded-2xl p-5 sm:p-6 shadow-card hover:shadow-card-hover transition-shadow duration-300 h-full flex flex-col"
             >
               <div className="flex items-center gap-1 mb-4" aria-label={`${testimonial.rating} out of 5 stars`}>
                 {[...Array(5)].map((_, i) => (

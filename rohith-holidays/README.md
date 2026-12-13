@@ -174,6 +174,16 @@ rohith-holidays/
 ### Vercel Environment Variables
 Add all variables from `.env.local` to Vercel project settings.
 
+## Deployment to Cloudflare Workers
+
+This is a full-stack Next.js app, so deploy it to **Workers**, not as a static Cloudflare Pages site. The Cloudflare setup uses vinext and keeps the regular Next.js development commands available.
+
+For a GitHub repository where this app lives in the `rohith-holidays` subfolder, set the Workers build **Root directory** to `rohith-holidays`, the **Build command** to `npm run build:vinext`, and the **Deploy command** to `npm run deploy:vinext`. Do not use `npx wrangler deploy` as the deploy command.
+
+Before deploying, set the variables from `.env.example` in Cloudflare: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` must be available during the build; `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_EMAIL` must also be set as Worker secrets/variables. Never expose the service role key as a public variable.
+
+To deploy from a terminal, run `npm run build:vinext`, then `npm run deploy:vinext`. The first deployment requires Cloudflare authentication with `npx cf auth login`.
+
 ## Customization
 
 ### Colors and type

@@ -69,12 +69,12 @@ function TripCard({ trip, index }: TripCardProps) {
             )}
           </div>
 
-          <div className="p-5 flex flex-col flex-1">
+          <div className="p-4 sm:p-5 flex flex-col flex-1">
             <h3 className="font-heading font-semibold text-heading-sm text-neutral-900 group-hover:text-primary-700 transition-colors mb-2 line-clamp-1">
               {trip.title}
             </h3>
 
-            <div className="flex items-center gap-3 text-body-sm text-neutral-500 mb-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-neutral-500 mb-4">
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                 {formatDateRange(trip.start_date, trip.end_date)}
@@ -106,7 +106,7 @@ export function FeaturedTrips() {
 
   if (loading) {
     return (
-      <section className="py-16 lg:py-24" aria-label="Featured trips">
+      <section className="py-12 sm:py-16 lg:py-24" aria-label="Featured trips">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (
@@ -120,7 +120,7 @@ export function FeaturedTrips() {
 
   if (error || trips.length === 0) {
     return (
-      <section className="py-16 lg:py-24" aria-label="Featured trips">
+      <section className="py-12 sm:py-16 lg:py-24" aria-label="Featured trips">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-neutral-100 flex items-center justify-center">
             <svg className="w-8 h-8 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -138,9 +138,9 @@ export function FeaturedTrips() {
   }
 
   return (
-    <section className="py-16 lg:py-24" aria-labelledby="featured-trips-heading">
+    <section className="py-12 sm:py-16 lg:py-24" aria-labelledby="featured-trips-heading">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-10">
+        <div className="flex items-center justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <h2 id="featured-trips-heading" className="font-heading font-bold text-heading-lg text-neutral-900">
               Upcoming Trips

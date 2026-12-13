@@ -106,7 +106,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
         <div className="absolute inset-0 bg-gradient-to-b from-neutral-900/60 via-neutral-900/40 to-neutral-900/70" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-32">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -117,7 +117,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white text-body-sm font-medium mb-6"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-center text-white text-body-sm font-medium mb-6"
           >
             <Sparkles className="w-4 h-4 text-yellow-300" aria-hidden="true" />
             <span>Handcrafted journeys • Local experts • Unforgettable memories</span>
@@ -128,7 +128,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.6 }}
-            className="font-heading font-bold text-display-xl text-white mb-6 leading-tight"
+            className="font-heading font-bold text-[clamp(2.5rem,9vw,5rem)] text-white mb-6 leading-tight"
           >
             {settings.tagline || "Rohith Holidays Travel Explore Create Memories"}
           </motion.h1>
@@ -150,14 +150,14 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
           >
             <Link
               href="/trips"
-              className="group inline-flex items-center justify-center gap-2 px-8 py-4 text-body-lg font-medium text-neutral-900 bg-white rounded-xl hover:bg-neutral-100 transition-all duration-200 shadow-float"
+              className="group inline-flex w-full items-center justify-center gap-2 px-8 py-4 text-body-lg font-medium text-neutral-900 bg-white rounded-xl hover:bg-neutral-100 transition-all duration-200 shadow-float sm:w-auto"
             >
               Explore Trips
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 text-body-lg font-medium text-white bg-white/10 backdrop-blur-sm border border-white/30 rounded-xl hover:bg-white/20 transition-all duration-200"
+              className="inline-flex w-full items-center justify-center gap-2 px-8 py-4 text-body-lg font-medium text-white bg-white/10 backdrop-blur-sm border border-white/30 rounded-xl hover:bg-white/20 transition-all duration-200 sm:w-auto"
             >
               Get in Touch
             </Link>
