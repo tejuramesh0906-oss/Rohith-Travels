@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
-import { useSettings } from "@/hooks/useSettings";
+import type { SettingsKeys } from "@/types/settings";
 
 function getYouTubeVideoId(url: string | null): string | null {
   if (!url) return null;
@@ -33,23 +32,7 @@ function parseTimestamp(value: string | null): number | null {
   return parts[0] * 3600 + parts[1] * 60 + parts[2];
 }
 
-export function Hero() {
-  const { settings, loading } = useSettings();
-
-  if (loading) {
-    return (
-      <section className="relative min-h-screen flex items-center justify-center bg-neutral-100">
-        <div className="animate-pulse space-y-6 max-w-3xl mx-auto px-4 text-center">
-          <div className="h-8 bg-neutral-200 rounded w-1/2 mx-auto" />
-          <div className="h-12 bg-neutral-200 rounded w-3/4 mx-auto" />
-          <div className="h-6 bg-neutral-200 rounded w-1/3 mx-auto" />
-          <div className="h-12 w-48 bg-neutral-200 rounded-xl mx-auto mt-4" />
-        </div>
-      </section>
-    );
-  }
-
-  const heroImage = settings.hero_image || "/placeholder-trip.jpg";
+export function Hero({ settings }: { settings: SettingsKeys }) {
   const heroVideoId = getYouTubeVideoId(settings.hero_video_url);
   const heroVideoFileUrl = settings.hero_video_file_url;
   const configuredStartTime = parseTimestamp(settings.hero_video_start_time) ?? 0;
@@ -71,36 +54,27 @@ export function Hero() {
   if (hasValidEndTime && configuredEndTime !== null) youtubeParams.set("end", String(Math.floor(configuredEndTime)));
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden" aria-labelledby="hero-title">
-      <div className="absolute inset-0 z-0">
-        {!heroVideoId && !heroVideoFileUrl && <Image
-          src={heroImage}
-          alt=""
-          fill
-          className="object-cover"
-          priority
-          sizes="100vw"
-          placeholder="blur"
-          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCwAB//2Q=="
-        />}
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-neutral-950" aria-labelledby="hero-title">
+      <div className="absolute inset-0 z-0 bg-neutral-950">
         {heroVideoId ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${heroVideoId}?${youtubeParams.toString()}`}
             title="Homepage background video"
+            loading="eager"
             className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-            style={{ width: "max(100vw, 177.78vh)", height: "max(56.25vw, 100vh)" }}
+            style={{ width: "max(115vw, 204.45vh)", height: "max(64.69vw, 115vh)" }}
             allow="autoplay; encrypted-media; picture-in-picture"
             tabIndex={-1}
           />
         ) : heroVideoFileUrl ? (
           <video
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full scale-[1.15] object-cover"
             autoPlay
             muted
             loop={!hasVideoSegment}
             playsInline
-            preload="metadata"
-            poster={heroImage}
+            preload="auto"
+            controls={false}
             aria-hidden="true"
             onLoadedMetadata={(event) => {
               const video = event.currentTarget;
@@ -127,6 +101,8 @@ export function Hero() {
             <source src={heroVideoFileUrl} />
           </video>
         ) : null}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-neutral-950/90 via-neutral-900/60 to-transparent sm:h-56 lg:h-64" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-neutral-950/95 via-neutral-900/70 to-transparent sm:h-80 lg:h-96" />
         <div className="absolute inset-0 bg-gradient-to-b from-neutral-900/60 via-neutral-900/40 to-neutral-900/70" />
       </div>
 

@@ -24,9 +24,10 @@ interface VideoLink {
 interface VideoLinkManagerProps {
   tripId: string;
   isEditing?: boolean;
+  onMediaChange?: () => void | Promise<void>;
 }
 
-export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManagerProps) {
+export function VideoLinkManager({ tripId, isEditing = false, onMediaChange }: VideoLinkManagerProps) {
   const [videos, setVideos] = useState<VideoLink[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -82,8 +83,13 @@ export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManager
 
   const deleteVideo = async (id: string) => {
     const supabase = createClient();
-    await supabase.from("trip_videos").delete().eq("id", id);
-    loadVideos();
+    const { error } = await supabase.from("trip_videos").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Could not remove video", message: error.message, type: "error" });
+      return;
+    }
+    await loadVideos();
+    await onMediaChange?.();
   };
 
   const updateVideo = (index: number, field: keyof VideoLink, value: string) => {
@@ -124,6 +130,7 @@ export function VideoLinkManager({ tripId, isEditing = false }: VideoLinkManager
       }
       toast({ title: "Videos saved", message: "The trip video links have been updated.", type: "success" });
       await loadVideos();
+      await onMediaChange?.();
     } catch (error) {
       toast({ title: "Could not save videos", message: error instanceof Error ? error.message : "Please try again.", type: "error" });
     } finally {

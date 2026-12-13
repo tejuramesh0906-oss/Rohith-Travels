@@ -1,28 +1,47 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useGallery } from "@/hooks/useGallery";
-import { Button } from "@/components/ui/Button";
 import { AdminTableSkeleton } from "@/components/ui/Skeleton";
 import { createClient } from "@/lib/supabase/client";
-import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { Trash2, Eye, Image as ImageIcon, Film } from "lucide-react";
+import { Trash2, Image as ImageIcon, Film } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
+import { PhotoUploader } from "@/components/admin/PhotoUploader";
+import { VideoLinkManager } from "@/components/admin/VideoLinkManager";
+import { STORAGE_BUCKETS } from "@/lib/constants";
 
 export default function AdminGalleryPage() {
   const { items, trips, loading, refetch } = useGallery();
   const [selectedTrip, setSelectedTrip] = useState("all");
+  const [mediaTripId, setMediaTripId] = useState("");
 
   const filteredItems = selectedTrip === "all" ? items : items.filter((i) => i.trip_slug === selectedTrip);
 
-  const deleteItem = async (id: string, type: "photo" | "video") => {
+  const deleteItem = async (id: string, type: "photo" | "video", url: string) => {
     if (!confirm("Delete this item? This cannot be undone.")) return;
     const supabase = createClient();
     const table = type === "photo" ? "trip_photos" : "trip_videos";
     const { error } = await supabase.from(table).delete().eq("id", id);
     if (error) toast({ title: "Error", message: error.message, type: "error" });
-    else refetch();
+    else {
+      let storageCleanupFailed = false;
+      if (type === "photo") {
+        const storagePrefix = `/storage/v1/object/public/${STORAGE_BUCKETS.TRIP_PHOTOS}/`;
+        const objectPath = url.split(storagePrefix)[1]?.split("?")[0];
+        if (objectPath) {
+          const { error: storageError } = await supabase.storage
+            .from(STORAGE_BUCKETS.TRIP_PHOTOS)
+            .remove([decodeURIComponent(objectPath)]);
+          storageCleanupFailed = Boolean(storageError);
+        }
+      }
+      toast({ title: "Media removed", message: "The gallery item has been deleted.", type: "success" });
+      if (storageCleanupFailed) {
+        toast({ title: "Storage cleanup pending", message: "The image is removed from the gallery, but its stored file could not be deleted.", type: "error" });
+      }
+      await refetch();
+    }
   };
 
   if (loading) {
@@ -48,6 +67,33 @@ export default function AdminGalleryPage() {
         </div>
       </div>
 
+      <section className="bg-white rounded-2xl shadow-card p-4 sm:p-6 space-y-6" aria-labelledby="add-gallery-media-heading">
+        <div>
+          <h2 id="add-gallery-media-heading" className="font-heading font-semibold text-heading-md text-neutral-900">Add Gallery Media</h2>
+          <p className="text-body-sm text-neutral-500 mt-1">Choose a completed trip, then upload photos or add video links.</p>
+        </div>
+        <div className="max-w-xl">
+          <label htmlFor="gallery-media-trip" className="block text-body-sm font-medium text-neutral-700 mb-1.5">Trip</label>
+          <select
+            id="gallery-media-trip"
+            value={mediaTripId}
+            onChange={(event) => setMediaTripId(event.target.value)}
+            className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-body focus:outline-none focus:ring-2 focus:ring-primary-500"
+          >
+            <option value="">Select a completed trip</option>
+            {trips.map((trip) => <option key={trip.id} value={trip.id}>{trip.title}</option>)}
+          </select>
+        </div>
+        {mediaTripId ? (
+          <div className="space-y-10 border-t border-neutral-100 pt-6">
+            <PhotoUploader key={`gallery-photos-${mediaTripId}`} tripId={mediaTripId} isEditing onMediaChange={refetch} />
+            <VideoLinkManager key={`gallery-videos-${mediaTripId}`} tripId={mediaTripId} isEditing onMediaChange={refetch} />
+          </div>
+        ) : (
+          <p className="text-body-sm text-neutral-500">Select a completed trip to manage its gallery photos and videos.</p>
+        )}
+      </section>
+
       <div className="bg-white rounded-2xl shadow-card p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
           <div className="relative flex-1">
@@ -68,7 +114,7 @@ export default function AdminGalleryPage() {
               <ImageIcon className="w-8 h-8 text-neutral-400" />
             </div>
             <h3 className="font-heading font-semibold text-heading-sm text-neutral-900 mb-1">No media found</h3>
-            <p className="text-body text-neutral-500">Add photos and videos from the trip editor.</p>
+            <p className="text-body text-neutral-500">Choose a trip above to add photos and videos.</p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -81,15 +127,14 @@ export default function AdminGalleryPage() {
                     <Film className="w-12 h-12 text-neutral-300" />
                   </div>
                 )}
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    onClick={() => deleteItem(item.id, item.type)}
-                    className="p-2 rounded-full bg-white text-neutral-700 hover:bg-neutral-100 transition-colors"
-                    aria-label="Delete"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => deleteItem(item.id, item.type, item.url)}
+                  className="absolute top-3 right-3 p-2 rounded-full bg-white/95 text-red-600 shadow hover:bg-white transition-colors"
+                  aria-label={`Delete ${item.type} from ${item.trip_title}`}
+                >
+                  <Trash2 className="w-5 h-5" />
+                </button>
                 <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
                   <span className={cn(
                     "px-2 py-1 text-caption font-medium rounded-full",

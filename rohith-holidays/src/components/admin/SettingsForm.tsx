@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { Database } from "@/types/database";
 import { toast } from "@/components/ui/Toast";
 import { STORAGE_BUCKETS } from "@/lib/constants";
+import { uploadHeroVideoResumable } from "@/lib/resumableUpload";
 
 type SettingsInsert = Database["public"]["Tables"]["settings"]["Insert"];
 
@@ -20,6 +21,7 @@ export function SettingsForm() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingHeroVideo, setUploadingHeroVideo] = useState(false);
+  const [heroVideoUploadProgress, setHeroVideoUploadProgress] = useState(0);
 
   const {
     register,
@@ -79,13 +81,13 @@ export function SettingsForm() {
     if (!file) return;
 
     const allowedTypes = ["video/mp4", "video/webm"];
-    const maxFileSize = 100 * 1024 * 1024;
+    const maxFileSize = 1024 * 1024 * 1024;
     if (!allowedTypes.includes(file.type)) {
       toast({ title: "Unsupported video format", message: "Choose an MP4 or WebM video.", type: "error" });
       return;
     }
     if (file.size > maxFileSize) {
-      toast({ title: "Video is too large", message: "Choose a video no larger than 100 MB.", type: "error" });
+      toast({ title: "Video is too large", message: "Choose a video no larger than 1 GB.", type: "error" });
       return;
     }
 
@@ -94,11 +96,10 @@ export function SettingsForm() {
       const supabase = createClient();
       const extension = file.type === "video/webm" ? "webm" : "mp4";
       const filePath = `homepage/${crypto.randomUUID()}.${extension}`;
-      const { error } = await supabase.storage
-        .from(STORAGE_BUCKETS.HERO_VIDEOS)
-        .upload(filePath, file, { cacheControl: "31536000", contentType: file.type, upsert: false });
-
-      if (error) throw error;
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!session?.access_token) throw new Error("Your admin session has expired. Please sign in again.");
+      await uploadHeroVideoResumable(file, filePath, session.access_token, setHeroVideoUploadProgress);
       const { data } = supabase.storage.from(STORAGE_BUCKETS.HERO_VIDEOS).getPublicUrl(filePath);
       setValue("hero_video_file_url", data.publicUrl, { shouldDirty: true, shouldValidate: true });
       toast({ title: "Video uploaded", message: "Save settings to use it as the homepage background.", type: "success" });
@@ -106,6 +107,7 @@ export function SettingsForm() {
       toast({ title: "Could not upload video", message: error instanceof Error ? error.message : "Please try again.", type: "error" });
     } finally {
       setUploadingHeroVideo(false);
+      setHeroVideoUploadProgress(0);
     }
   };
 
@@ -173,9 +175,16 @@ export function SettingsForm() {
               disabled={uploadingHeroVideo}
               className="block w-full text-body-sm text-neutral-600 file:mr-4 file:rounded-lg file:border-0 file:bg-primary-100 file:px-4 file:py-2 file:font-medium file:text-primary-800 hover:file:bg-primary-200 disabled:opacity-60"
             />
-            <p className="mt-1.5 text-body-sm text-neutral-500">Upload an MP4 or WebM up to 100 MB. Uploaded files play muted without YouTube overlays or controls; a YouTube URL cannot provide that clean background.</p>
+            <p className="mt-1.5 text-body-sm text-neutral-500">Upload an MP4 or WebM up to 1 GB. Large videos upload in resumable chunks. Uploaded files play muted without YouTube overlays or controls.</p>
           </div>
-          {uploadingHeroVideo && <p className="text-body-sm text-primary-700">Uploading video...</p>}
+          {uploadingHeroVideo && (
+            <div className="space-y-1" role="status" aria-live="polite">
+              <p className="text-body-sm text-primary-700">Uploading video... {heroVideoUploadProgress}%</p>
+              <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
+                <div className="h-full rounded-full bg-primary-600 transition-all" style={{ width: `${heroVideoUploadProgress}%` }} />
+              </div>
+            </div>
+          )}
           {heroVideoFileUrl && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-3">
               <span className="text-body-sm text-green-700">A background video is uploaded and ready.</span>

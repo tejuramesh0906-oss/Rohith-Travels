@@ -16,6 +16,7 @@ type TripPhotoInsert = Database["public"]["Tables"]["trip_photos"]["Insert"];
 interface PhotoUploaderProps {
   tripId: string;
   isEditing?: boolean;
+  onMediaChange?: () => void | Promise<void>;
 }
 
 interface PendingPhoto {
@@ -29,7 +30,7 @@ interface PendingPhoto {
   error?: string;
 }
 
-export function PhotoUploader({ tripId, isEditing = false }: PhotoUploaderProps) {
+export function PhotoUploader({ tripId, isEditing = false, onMediaChange }: PhotoUploaderProps) {
   const [photos, setPhotos] = useState<PendingPhoto[]>([]);
   const [existingPhotos, setExistingPhotos] = useState<{
     id: string;
@@ -126,7 +127,8 @@ export function PhotoUploader({ tripId, isEditing = false }: PhotoUploaderProps)
       if (dbError) throw dbError;
 
       setPhotos((prev) => prev.filter((p) => p.id !== photo.id));
-      loadExistingPhotos();
+      await loadExistingPhotos();
+      await onMediaChange?.();
       return publicUrlData.publicUrl;
     } catch (error) {
       setPhotos((prev) =>
@@ -234,8 +236,26 @@ export function PhotoUploader({ tripId, isEditing = false }: PhotoUploaderProps)
 
   const removeExistingPhoto = async (id: string) => {
     const supabase = createClient();
-    await supabase.from("trip_photos").delete().eq("id", id);
-    loadExistingPhotos();
+    const photo = existingPhotos.find((item) => item.id === id);
+    const { error } = await supabase.from("trip_photos").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Could not remove image", message: error.message, type: "error" });
+      return;
+    }
+    if (photo) {
+      const storagePrefix = `/storage/v1/object/public/${STORAGE_BUCKETS.TRIP_PHOTOS}/`;
+      const objectPath = photo.url.split(storagePrefix)[1]?.split("?")[0];
+      if (objectPath) {
+        const { error: storageError } = await supabase.storage
+          .from(STORAGE_BUCKETS.TRIP_PHOTOS)
+          .remove([decodeURIComponent(objectPath)]);
+        if (storageError) {
+          toast({ title: "Image removed from trip", message: `Stored file cleanup failed: ${storageError.message}`, type: "error" });
+        }
+      }
+    }
+    await loadExistingPhotos();
+    await onMediaChange?.();
   };
 
   const handleUploadAll = async () => {
