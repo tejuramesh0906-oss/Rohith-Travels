@@ -131,6 +131,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -139,6 +140,7 @@ body {
   font-family: var(--font-inter);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 .hero-youtube-frame {
@@ -148,8 +150,9 @@ body {
 
 @media (max-width: 639px) {
   .hero-youtube-frame {
-    width: max(100vw, 177.78vh);
-    height: max(56.25vw, 100vh);
+    width: auto;
+    height: 100%;
+    aspect-ratio: 16 / 9;
   }
 }
 
