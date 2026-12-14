@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Loader2, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
 
 export default function LoginPage() {
@@ -42,20 +42,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-neutral-50">
+    <main className="flex min-h-[100svh] items-center justify-center bg-neutral-50 px-4 py-8 sm:py-12">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link href="/admin/dashboard" className="inline-flex items-center gap-2 mb-6">
-            <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-neutral-100">
-              <Image src="/logo.webp" alt="" fill unoptimized className="object-cover" sizes="48px" />
+        <header className="mb-7 text-center sm:mb-8">
+          <Link href="/" className="mb-5 inline-flex max-w-full items-center justify-center gap-3 sm:mb-6">
+            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-neutral-200 sm:h-12 sm:w-12">
+              <Image src="/logo.webp" alt="" fill unoptimized className="object-contain" sizes="48px" />
             </div>
-            <span className="font-heading font-bold text-heading-lg text-neutral-900">Rohith Holidays</span>
+            <span className="font-heading text-heading-md font-bold text-neutral-900">Rohith Holidays</span>
           </Link>
-          <h1 className="font-heading font-bold text-heading-lg text-neutral-900">Admin Login</h1>
+          <h1 className="font-heading text-heading-lg font-bold text-neutral-900">Admin Login</h1>
           <p className="text-body text-neutral-500 mt-2">Sign in to manage your trips and bookings</p>
-        </div>
+        </header>
 
-        <div className="bg-white rounded-2xl shadow-card p-6 sm:p-8">
+        <section className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-card sm:p-8" aria-label="Admin sign in">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             <Input
               label="Email"
@@ -80,24 +80,30 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-[38px] text-neutral-400 hover:text-neutral-600"
+                className="absolute right-3 top-[38px] rounded-lg p-1 text-neutral-400 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
             </div>
 
-            <Button type="submit" variant="primary" loading={isSubmitting} className="w-full" size="lg">
-              <Loader2 className="w-5 h-5" />
-              Sign In
+            <Button
+              type="submit"
+              variant="primary"
+              loading={isSubmitting}
+              className="min-h-14 w-full text-white"
+              size="lg"
+              aria-busy={isSubmitting}
+            >
+              {isSubmitting ? "Signing in..." : "Sign in"}
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-body-sm text-neutral-500">
+          <p className="mx-auto mt-6 max-w-sm text-center text-body-sm leading-relaxed text-neutral-500">
             Don&apos;t have an account? Contact the administrator to create one.
           </p>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

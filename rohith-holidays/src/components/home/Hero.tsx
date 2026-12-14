@@ -54,7 +54,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
   if (hasValidEndTime && configuredEndTime !== null) youtubeParams.set("end", String(Math.floor(configuredEndTime)));
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-neutral-950" aria-labelledby="hero-title">
+    <section className="relative flex min-h-[calc(100svh-4.5rem)] items-start justify-center overflow-hidden bg-neutral-950 sm:min-h-screen sm:items-center" aria-labelledby="hero-title">
       <div className="absolute inset-0 z-0 bg-neutral-950">
         {heroVideoId ? (
           <iframe
@@ -101,26 +101,27 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             <source src={heroVideoFileUrl} />
           </video>
         ) : null}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-neutral-950/90 via-neutral-900/60 to-transparent sm:h-56 lg:h-64" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-neutral-950/95 via-neutral-900/70 to-transparent sm:h-80 lg:h-96" />
-        <div className="absolute inset-0 bg-gradient-to-b from-neutral-900/60 via-neutral-900/40 to-neutral-900/70" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-neutral-950/50 via-neutral-900/25 to-transparent sm:h-56 lg:h-64" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-neutral-950/60 via-neutral-900/30 to-transparent sm:h-80 lg:h-96" />
+        <div className="absolute inset-0 bg-gradient-to-b from-neutral-900/30 via-neutral-900/15 to-neutral-900/35" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-32">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-[9vh] pb-20 sm:px-6 sm:py-20 lg:px-8 lg:py-32">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-4xl mx-auto"
+          className="mx-auto max-w-4xl text-center"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-center text-white text-body-sm font-medium mb-6"
+            className="mb-5 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-center text-xs font-medium text-white backdrop-blur-sm sm:mb-6 sm:px-4 sm:py-2 sm:text-body-sm"
           >
             <Sparkles className="w-4 h-4 text-yellow-300" aria-hidden="true" />
-            <span>Handcrafted journeys • Local experts • Unforgettable memories</span>
+            <span className="sm:hidden">Handcrafted journeys • Local experts</span>
+            <span className="hidden sm:inline">Handcrafted journeys • Local experts • Unforgettable memories</span>
           </motion.div>
 
           <motion.h1
@@ -128,7 +129,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.6 }}
-            className="font-heading font-bold text-[clamp(2.5rem,9vw,5rem)] text-white mb-6 leading-tight"
+            className="mb-4 max-w-[19ch] text-balance font-heading text-[clamp(2.75rem,12vw,3.75rem)] font-bold leading-[0.98] text-white sm:mb-6 sm:max-w-none sm:text-[clamp(2.5rem,9vw,5rem)] sm:leading-tight"
           >
             {settings.tagline || "Rohith Holidays Travel Explore Create Memories"}
           </motion.h1>
@@ -137,7 +138,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}
-            className="text-body-lg text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed"
+            className="mx-auto mb-6 max-w-[34rem] text-sm leading-relaxed text-white/90 sm:mb-10 sm:text-body-lg"
           >
             Discover curated travel experiences designed around you. Private tours, hidden gems, and authentic encounters across breathtaking destinations.
           </motion.p>
@@ -146,18 +147,18 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            className="flex flex-row items-center justify-center gap-3 sm:gap-4"
           >
             <Link
               href="/trips"
-              className="group inline-flex w-full items-center justify-center gap-2 px-8 py-4 text-body-lg font-medium text-neutral-900 bg-white rounded-xl hover:bg-neutral-100 transition-all duration-200 shadow-float sm:w-auto"
+              className="group inline-flex w-auto items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-medium text-neutral-900 shadow-float transition-all duration-200 hover:bg-neutral-100 sm:px-8 sm:py-4 sm:text-body-lg"
             >
               Explore Trips
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
             <Link
               href="/contact"
-              className="inline-flex w-full items-center justify-center gap-2 px-8 py-4 text-body-lg font-medium text-white bg-white/10 backdrop-blur-sm border border-white/30 rounded-xl hover:bg-white/20 transition-all duration-200 sm:w-auto"
+              className="inline-flex w-auto items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-medium text-white backdrop-blur-sm transition-all duration-200 hover:bg-white/20 sm:px-8 sm:py-4 sm:text-body-lg"
             >
               Get in Touch
             </Link>
