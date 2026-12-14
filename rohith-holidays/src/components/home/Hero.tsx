@@ -33,6 +33,8 @@ function parseTimestamp(value: string | null): number | null {
 }
 
 export function Hero({ settings }: { settings: SettingsKeys }) {
+  const tagline = settings.tagline?.trim() || "Rohith Holidays Travel Explore Create Memories";
+  const taglineParts = /^(.*?)\s+(Travel Explore Create Memories)$/i.exec(tagline);
   const heroVideoId = getYouTubeVideoId(settings.hero_video_url);
   const heroVideoFileUrl = settings.hero_video_file_url;
   const configuredStartTime = parseTimestamp(settings.hero_video_start_time) ?? 0;
@@ -110,7 +112,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto max-w-4xl text-center"
+          className="mx-auto max-w-7xl text-center"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -128,9 +130,18 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.6 }}
-            className="mb-4 max-w-[19ch] text-balance font-heading text-[clamp(2.75rem,12vw,3.75rem)] font-bold leading-[0.98] text-white sm:mb-6 sm:max-w-none sm:text-[clamp(2.5rem,9vw,5rem)] sm:leading-tight"
+            className="mb-4 max-w-none text-balance font-heading text-[clamp(2.75rem,12vw,3.75rem)] font-bold leading-[0.98] text-white sm:mb-6 sm:text-[clamp(2.5rem,9vw,5rem)] sm:leading-tight"
           >
-            {settings.tagline || "Rohith Holidays Travel Explore Create Memories"}
+            {taglineParts?.[1].trim() ? (
+              <>
+                <span className="block">{taglineParts[1].trim()}</span>
+                <span className="block whitespace-nowrap text-[clamp(1.15rem,4.8vw,4rem)] leading-tight sm:text-[clamp(2rem,4.6vw,4rem)]">
+                  {taglineParts[2]}
+                </span>
+              </>
+            ) : (
+              tagline
+            )}
           </motion.h1>
 
           <motion.p
