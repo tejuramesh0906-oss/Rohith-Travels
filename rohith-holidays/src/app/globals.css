@@ -148,8 +148,8 @@ body {
 
 @media (max-width: 639px) {
   .hero-youtube-frame {
-    width: 100%;
-    height: 100%;
+    width: max(100vw, 177.78vh);
+    height: max(56.25vw, 100vh);
   }
 }
 

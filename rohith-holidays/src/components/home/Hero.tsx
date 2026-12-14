@@ -69,7 +69,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
           />
         ) : heroVideoFileUrl ? (
           <video
-            className="absolute inset-0 h-full w-full object-contain sm:scale-[1.15] sm:object-cover"
+            className="absolute inset-0 h-full w-full object-cover sm:scale-[1.15]"
             autoPlay
             muted
             loop={!hasVideoSegment}
