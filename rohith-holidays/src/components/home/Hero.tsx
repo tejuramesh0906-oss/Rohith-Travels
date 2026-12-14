@@ -57,7 +57,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
 
   return (
     <section className="relative flex min-h-[calc(100svh-4.5rem)] items-start justify-center overflow-hidden bg-neutral-950 sm:min-h-screen sm:items-center" aria-labelledby="hero-title">
-      <div className="absolute inset-0 z-0 overflow-hidden bg-neutral-950">
+      <div className="absolute inset-0 z-0 bg-neutral-950">
         {heroVideoId ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${heroVideoId}?${youtubeParams.toString()}`}
@@ -69,7 +69,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
           />
         ) : heroVideoFileUrl ? (
           <video
-            className="absolute inset-0 h-full w-full object-cover sm:scale-[1.15]"
+            className="absolute inset-0 h-full w-full scale-[1.08] object-cover sm:scale-[1.15]"
             autoPlay
             muted
             loop={!hasVideoSegment}
