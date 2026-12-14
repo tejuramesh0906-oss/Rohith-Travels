@@ -61,14 +61,13 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             src={`https://www.youtube-nocookie.com/embed/${heroVideoId}?${youtubeParams.toString()}`}
             title="Homepage background video"
             loading="eager"
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-            style={{ width: "max(115vw, 204.45vh)", height: "max(64.69vw, 115vh)" }}
+            className="hero-youtube-frame pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
             allow="autoplay; encrypted-media; picture-in-picture"
             tabIndex={-1}
           />
         ) : heroVideoFileUrl ? (
           <video
-            className="absolute inset-0 h-full w-full scale-[1.15] object-cover"
+            className="absolute inset-0 h-full w-full object-contain sm:scale-[1.15] sm:object-cover"
             autoPlay
             muted
             loop={!hasVideoSegment}

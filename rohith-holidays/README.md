@@ -27,7 +27,7 @@ A travel agency website built with Next.js 16, TypeScript, Tailwind CSS 4, and S
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
 - **Database/Backend**: Supabase (PostgreSQL, Storage, Auth)
@@ -39,7 +39,7 @@ A travel agency website built with Next.js 16, TypeScript, Tailwind CSS 4, and S
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+
 - npm or yarn
 - Supabase account
 - Vercel account (for deployment)
@@ -82,7 +82,6 @@ cp .env.example .env.local
 Required variables:
 - `NEXT_PUBLIC_SUPABASE_URL` - Your Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Supabase anon key (Project Settings → API)
-- `SUPABASE_SERVICE_ROLE_KEY` - Service role key (keep secret!)
 - `NEXT_PUBLIC_SITE_URL` - Your deployed URL (e.g., `https://your-app.vercel.app`)
 - `ADMIN_EMAIL` - Admin email for login
 
@@ -166,13 +165,13 @@ rohith-holidays/
 
 ## Deployment to Vercel
 
-1. Push to GitHub
-2. Import project in Vercel
-3. Add environment variables in Vercel dashboard
-4. Deploy
+1. Push the repository to GitHub.
+2. Import it into Vercel and set **Root Directory** to `rohith-holidays`.
+3. Use the Next.js framework preset, Node.js 20.9 or newer, and add the environment variables below.
+4. Deploy. Vercel installs from `package-lock.json` with `npm ci` and builds with `npm run build`.
 
 ### Vercel Environment Variables
-Add all variables from `.env.local` to Vercel project settings.
+Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, and `ADMIN_EMAIL` to Vercel project settings for Production and Preview as needed. Set `NEXT_PUBLIC_SITE_URL` to the deployed domain for each environment. This project does not use a Supabase service-role key.
 
 ## Deployment to Cloudflare Workers
 
@@ -180,7 +179,7 @@ This is a full-stack Next.js app, so deploy it to **Workers**, not as a static C
 
 For a GitHub repository where this app lives in the `rohith-holidays` subfolder, set the Workers build **Root directory** to `rohith-holidays`, the **Build command** to `npm run build:vinext`, and the **Deploy command** to `npm run deploy:vinext`. Do not use `npx wrangler deploy` as the deploy command.
 
-Before deploying, set the variables from `.env.example` in Cloudflare: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` must be available during the build; `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_EMAIL` must also be set as Worker secrets/variables. Never expose the service role key as a public variable.
+Before deploying, set the variables from `.env.example` in Cloudflare: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, and `ADMIN_EMAIL`.
 
 To deploy from a terminal, run `npm run build:vinext`, then `npm run deploy:vinext`. The first deployment requires Cloudflare authentication with `npx cf auth login`.
 

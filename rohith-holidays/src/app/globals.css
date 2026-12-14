@@ -141,6 +141,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.hero-youtube-frame {
+  width: max(115vw, 204.45vh);
+  height: max(64.69vw, 115vh);
+}
+
+@media (max-width: 639px) {
+  .hero-youtube-frame {
+    width: 100%;
+    height: 100%;
+  }
+}
 
 ::selection {
   background-color: #16a34a;

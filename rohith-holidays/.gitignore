@@ -30,7 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# environment files
+.env*
+!.env.example
 
 
 # vercel
@@ -41,3 +43,4 @@ next-env.d.ts
 /dist/
 .vinext/
 .cloudflare/
+.vercel
