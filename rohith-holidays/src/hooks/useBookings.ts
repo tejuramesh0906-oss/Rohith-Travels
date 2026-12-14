@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { BookingWithTrip, BookingInsert } from "@/types/booking";
+import type { BookingStatus, BookingWithTrip, BookingInsert } from "@/types/booking";
 
 export function useBookings() {
   const [bookings, setBookings] = useState<BookingWithTrip[]>([]);
@@ -51,5 +51,26 @@ export function useBookings() {
     return data;
   }, []);
 
-  return { bookings, loading, error, refetch: fetchBookings, createBooking };
+  const updateBookingStatus = useCallback(async (bookingId: string, status: BookingStatus) => {
+    const response = await fetch(`/api/bookings/${bookingId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    const result = await response.json().catch(() => null) as {
+      error?: string;
+      booking?: { status: BookingStatus };
+    } | null;
+
+    if (!response.ok || !result?.booking) {
+      throw new Error(result?.error || "Could not update the booking status.");
+    }
+
+    const updatedStatus = result.booking.status;
+    setBookings((current) => current.map((booking) =>
+      booking.id === bookingId ? { ...booking, status: updatedStatus } : booking
+    ));
+  }, []);
+
+  return { bookings, loading, error, refetch: fetchBookings, createBooking, updateBookingStatus };
 }

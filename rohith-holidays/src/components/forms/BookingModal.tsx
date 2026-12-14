@@ -56,8 +56,9 @@ export function BookingModal({ isOpen, onClose, onSuccess, trip, settings }: Boo
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, trip_id: trip.id }),
       });
-      const result = await response.json();
+      const result = await response.json() as { error?: string; whatsappUrl?: string };
       if (!response.ok) throw new Error(result.error || "Your booking could not be saved");
+      if (!result.whatsappUrl) throw new Error("The booking was saved, but WhatsApp could not be opened.");
       if (whatsappWindow) whatsappWindow.location.replace(result.whatsappUrl);
       else window.location.assign(result.whatsappUrl);
       onSuccess();

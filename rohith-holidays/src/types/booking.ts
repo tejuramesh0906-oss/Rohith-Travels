@@ -1,6 +1,7 @@
 import type { Database } from "./database";
 
 export type Booking = Database["public"]["Tables"]["bookings"]["Row"];
+export type BookingStatus = Booking["status"];
 export type BookingInsert = Database["public"]["Tables"]["bookings"]["Insert"];
 export type BookingUpdate = Database["public"]["Tables"]["bookings"]["Update"];
 

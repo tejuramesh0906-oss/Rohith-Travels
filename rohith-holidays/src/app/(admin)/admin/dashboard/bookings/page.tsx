@@ -5,7 +5,7 @@ import { useBookings } from "@/hooks/useBookings";
 import { usePublicSettings } from "@/hooks/useSettings";
 
 export default function AdminBookingsPage() {
-  const { bookings, loading } = useBookings();
+  const { bookings, loading, updateBookingStatus } = useBookings();
   const { settings } = usePublicSettings();
 
   return (
@@ -17,7 +17,12 @@ export default function AdminBookingsPage() {
         </div>
       </div>
 
-      <BookingsTable bookings={bookings} loading={loading} settings={settings} />
+      <BookingsTable
+        bookings={bookings}
+        loading={loading}
+        settings={settings}
+        onStatusChange={updateBookingStatus}
+      />
     </div>
   );
 }

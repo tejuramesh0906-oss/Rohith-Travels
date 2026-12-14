@@ -6,24 +6,26 @@ import { Button } from "@/components/ui/Button";
 import { AdminTableSkeleton } from "@/components/ui/Skeleton";
 import { formatCurrency, formatDate, formatDateRange } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
-import type { BookingWithTrip } from "@/types/booking";
+import { toast } from "@/components/ui/Toast";
+import type { BookingStatus, BookingWithTrip } from "@/types/booking";
 
 interface BookingsTableProps {
   bookings: BookingWithTrip[];
   loading?: boolean;
+  onStatusChange: (bookingId: string, status: BookingStatus) => Promise<void>;
   settings: {
     currency: string;
     currency_symbol: string;
   };
 }
 
-export function BookingsTable({ bookings, loading = false, settings }: BookingsTableProps) {
+export function BookingsTable({ bookings, loading = false, settings, onStatusChange }: BookingsTableProps) {
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" }>({
     key: "created_at",
     direction: "desc",
   });
   const [currentPage, setCurrentPage] = useState(1);
+  const [savingStatus, setSavingStatus] = useState<Record<string, boolean>>({});
   const itemsPerPage = 10;
 
   const handleSort = (key: string) => {
@@ -31,6 +33,22 @@ export function BookingsTable({ bookings, loading = false, settings }: BookingsT
       key,
       direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
     }));
+  };
+
+  const handleStatusChange = async (bookingId: string, status: BookingStatus) => {
+    setSavingStatus((current) => ({ ...current, [bookingId]: true }));
+    try {
+      await onStatusChange(bookingId, status);
+      toast({ title: "Booking status updated", message: "The new status has been saved.", type: "success" });
+    } catch (error) {
+      toast({
+        title: "Could not update booking status",
+        message: error instanceof Error ? error.message : "Please try again.",
+        type: "error",
+      });
+    } finally {
+      setSavingStatus((current) => ({ ...current, [bookingId]: false }));
+    }
   };
 
   const sortedBookings = [...bookings].sort((a, b) => {
@@ -169,9 +187,20 @@ export function BookingsTable({ bookings, loading = false, settings }: BookingsT
                         {formatCurrency(booking.trips.price, settings.currency, settings.currency_symbol)}
                       </td>
                       <td className="px-4 py-3">
-                        <span className={cn("inline-flex px-2.5 py-1 rounded-full text-caption font-medium", statusColors[booking.status])}>
-                          {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
-                        </span>
+                        <select
+                          aria-label={`Booking status for ${booking.name}`}
+                          value={booking.status}
+                          disabled={Boolean(savingStatus[booking.id])}
+                          onChange={(event) => void handleStatusChange(booking.id, event.currentTarget.value as BookingStatus)}
+                          className={cn(
+                            "min-w-28 cursor-pointer rounded-full border border-transparent px-3 py-1 text-caption font-medium focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-200 disabled:cursor-wait disabled:opacity-70",
+                            statusColors[booking.status]
+                          )}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="confirmed">Confirmed</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
                       </td>
                       <td className="px-4 py-3 text-neutral-500">{formatDate(booking.created_at)}</td>
                     </tr>
