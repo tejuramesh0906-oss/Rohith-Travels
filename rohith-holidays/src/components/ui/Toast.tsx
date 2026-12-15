@@ -96,7 +96,7 @@ function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 w-80 md:w-96">
+    <div className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-[100] flex flex-col gap-3 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-80 md:w-96">
       <AnimatePresence>
         {toasts.map((toast) => {
           const Icon = icons[toast.type];

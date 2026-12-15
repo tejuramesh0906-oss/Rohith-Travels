@@ -68,7 +68,7 @@ export default function ContactPage() {
 
   if (submitted) {
     return (
-      <div className="py-16 lg:py-24">
+      <div className="pt-8 pb-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-xl mx-auto text-center">
             <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-100 flex items-center justify-center">
@@ -90,7 +90,7 @@ export default function ContactPage() {
   ].filter((link) => link.href);
 
   return (
-    <div className="py-16 lg:py-24">
+    <div className="pt-8 pb-12 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="text-center max-w-3xl mx-auto mb-16">
           <h1 className="font-heading font-bold text-display-md text-neutral-900">Get in Touch</h1>

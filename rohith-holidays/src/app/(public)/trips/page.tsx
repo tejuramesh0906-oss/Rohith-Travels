@@ -9,7 +9,7 @@ export default function TripsPage() {
   const { trips: completedTrips, loading: completedLoading, error: completedError } = useTrips({ status: "completed" });
 
   return (
-    <div className="py-16 lg:py-24">
+    <div className="pt-8 pb-12 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mb-12">
           <h1 className="font-heading font-bold text-heading-lg text-neutral-900">
@@ -43,7 +43,7 @@ export default function TripsPage() {
           <TripGrid trips={upcomingTrips} emptyMessage="No upcoming trips scheduled" />
         )}
 
-        <section className="mt-24" aria-labelledby="completed-trips-heading">
+        <section className="mt-16 sm:mt-24" aria-labelledby="completed-trips-heading">
           <header className="mb-12">
             <h2 id="completed-trips-heading" className="font-heading font-bold text-heading-lg text-neutral-900">
               Completed Trips

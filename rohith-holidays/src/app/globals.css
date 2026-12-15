@@ -131,6 +131,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -147,11 +148,6 @@ body {
 }
 
 @media (max-width: 639px) {
-  html,
-  body {
-    overflow-x: clip;
-  }
-
   .hero-youtube-frame {
     width: auto;
     height: 100%;

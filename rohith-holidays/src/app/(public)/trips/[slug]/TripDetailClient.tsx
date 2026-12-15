@@ -37,16 +37,16 @@ export function TripDetailClient({ trip }: TripDetailClientProps) {
   const { settings } = usePublicSettings();
 
   return (
-    <article className="py-16 lg:py-24">
+    <article className="pt-8 pb-12 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mb-10">
           <nav aria-label="Breadcrumb" className="mb-4">
-            <ol className="flex items-center gap-2 text-body-sm text-neutral-500">
+            <ol className="flex flex-wrap items-center gap-2 text-body-sm text-neutral-500">
               <li><a href="/" className="hover:text-primary-700 transition-colors">Home</a></li>
               <li aria-hidden="true">/</li>
               <li><a href="/trips" className="hover:text-primary-700 transition-colors">Trips</a></li>
               <li aria-hidden="true">/</li>
-              <li aria-current="page" className="text-neutral-900 font-medium">{trip.title}</li>
+              <li aria-current="page" className="min-w-0 break-words font-medium text-neutral-900">{trip.title}</li>
             </ol>
           </nav>
 

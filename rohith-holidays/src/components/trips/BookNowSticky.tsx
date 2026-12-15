@@ -43,8 +43,8 @@ export function BookNowSticky({ trip, settings }: BookNowStickyProps) {
 
   return (
     <>
-      <div className="sticky bottom-0 left-0 right-0 z-40 bg-white border-t border-neutral-200 shadow-lg">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4">
+      <div className="sticky bottom-0 left-0 right-0 z-40 border-t border-neutral-200 bg-white shadow-lg">
+        <div className="mx-auto max-w-7xl px-4 py-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-6 sm:py-4 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4 text-center sm:text-left w-full sm:w-auto">
               <div className="flex items-center gap-2 text-body-sm text-neutral-600">

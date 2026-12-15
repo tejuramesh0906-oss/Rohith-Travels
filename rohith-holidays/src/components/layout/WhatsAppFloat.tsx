@@ -37,11 +37,11 @@ export function WhatsAppFloat() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50" role="region" aria-label="WhatsApp contact">
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-4 z-50 sm:bottom-6 sm:right-6" role="region" aria-label="WhatsApp contact">
       <motion.button
         onClick={handleClick}
         className={cn(
-          "fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-2xl",
+          "fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-4 z-50 flex h-14 w-14 items-center justify-center rounded-2xl sm:bottom-6 sm:right-6",
           "bg-green-500 text-white shadow-float",
           "hover:bg-green-600 hover:scale-105",
           "focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2",

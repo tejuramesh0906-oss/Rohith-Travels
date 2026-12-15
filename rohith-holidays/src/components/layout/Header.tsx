@@ -53,7 +53,7 @@ export function Header() {
                 sizes="40px"
               />
             </div>
-            <span className="font-heading font-semibold text-heading-sm text-neutral-900 hidden sm:block">
+            <span className="font-heading text-sm font-semibold text-neutral-900 sm:text-heading-sm">
               {settings.agency_name}
             </span>
           </Link>

@@ -18,7 +18,7 @@ export default function GalleryPage() {
   };
 
   return (
-    <div className="py-16 lg:py-24">
+    <div className="pt-8 pb-12 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mb-10">
           <h1 className="font-heading font-bold text-heading-lg text-neutral-900">
