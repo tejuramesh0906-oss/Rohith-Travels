@@ -52,8 +52,8 @@ export function Skeleton({
 export function TripCardSkeleton() {
   return (
     <div className="group relative rounded-2xl overflow-hidden bg-white shadow-card">
-      <Skeleton variant="rectangular" className="aspect-[4/3]" />
-      <div className="p-5 space-y-3">
+      <Skeleton variant="rectangular" className="aspect-[16/10] sm:aspect-[4/3]" />
+      <div className="space-y-3 p-4 sm:p-5">
         <Skeleton variant="text" className="w-1/3" />
         <Skeleton variant="text" lines={2} />
         <div className="flex items-center justify-between pt-2">

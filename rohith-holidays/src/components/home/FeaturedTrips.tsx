@@ -37,7 +37,7 @@ function TripCard({ trip, index }: TripCardProps) {
     >
       <Link href={`/trips/${trip.slug}`} className="group block">
         <Card variant="default" hover className="h-full flex flex-col overflow-hidden">
-          <div className="relative aspect-[4/3] overflow-hidden bg-neutral-100">
+          <div className="relative aspect-[16/10] overflow-hidden bg-neutral-100 sm:aspect-[4/3]">
             {coverPhoto ? (
               <Image
                 src={coverPhoto.url}
@@ -69,12 +69,12 @@ function TripCard({ trip, index }: TripCardProps) {
             )}
           </div>
 
-          <div className="p-4 sm:p-5 flex flex-col flex-1">
-            <h3 className="font-heading font-semibold text-heading-sm text-neutral-900 group-hover:text-primary-700 transition-colors mb-2 line-clamp-1">
+          <div className="flex flex-1 flex-col p-3.5 sm:p-5">
+            <h3 className="mb-2 line-clamp-1 font-heading text-base font-semibold text-neutral-900 transition-colors group-hover:text-primary-700 sm:text-heading-sm">
               {trip.title}
             </h3>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-neutral-500 mb-4">
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 sm:mb-4 sm:text-body-sm">
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                 {formatDateRange(trip.start_date, trip.end_date)}
@@ -85,8 +85,8 @@ function TripCard({ trip, index }: TripCardProps) {
               </span>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-neutral-100 mt-auto">
-              <span className="font-heading font-bold text-heading-md text-primary-700">
+            <div className="mt-auto flex items-center justify-between border-t border-neutral-100 pt-3 sm:pt-4">
+              <span className="font-heading text-lg font-bold text-primary-700 sm:text-heading-md">
                 {formatCurrency(trip.price)}
               </span>
               <Button variant="outline" size="sm" className="group-hover:bg-primary-50 group-hover:border-primary-600 group-hover:text-primary-700">

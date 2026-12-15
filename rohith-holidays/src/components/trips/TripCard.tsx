@@ -30,7 +30,7 @@ export function TripCard({ trip, isCompleted = false }: TripCardProps) {
   return (
     <Link href={`/trips/${trip.slug}`} className="group block">
       <article className="bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 h-full flex flex-col">
-        <div className="relative aspect-[4/3] overflow-hidden bg-neutral-100">
+        <div className="relative aspect-[16/10] overflow-hidden bg-neutral-100 sm:aspect-[4/3]">
           {coverPhoto ? (
             <Image
               src={coverPhoto.url}
@@ -77,12 +77,12 @@ export function TripCard({ trip, isCompleted = false }: TripCardProps) {
           </div>
         </div>
 
-        <div className="p-5 flex flex-col flex-1">
-          <h3 className="font-heading font-semibold text-heading-sm text-neutral-900 group-hover:text-primary-700 transition-colors mb-3 line-clamp-1">
+        <div className="flex flex-1 flex-col p-4 sm:p-5">
+          <h3 className="mb-2 line-clamp-1 font-heading text-base font-semibold text-neutral-900 transition-colors group-hover:text-primary-700 sm:mb-3 sm:text-heading-sm">
             {trip.title}
           </h3>
 
-          <div className="flex flex-wrap items-center gap-3 text-body-sm text-neutral-500 mb-4">
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 sm:mb-4 sm:text-body-sm">
             <span className="flex items-center gap-1.5">
               <Calendar className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               {formatDateRange(trip.start_date, trip.end_date)}
@@ -95,14 +95,14 @@ export function TripCard({ trip, isCompleted = false }: TripCardProps) {
             )}
           </div>
 
-          {!isCompleted && <div className="mb-4">
-            <div className="flex items-center justify-between text-body-sm mb-1.5">
+          {!isCompleted && <div className="mb-3 sm:mb-4">
+            <div className="mb-1.5 flex items-center justify-between text-xs sm:text-body-sm">
               <span className="text-neutral-500">Availability</span>
               <span className={cn("font-medium", isLowAvailability ? "text-red-600" : "text-green-600")}>
                 {Math.round(seatsPercentage)}%
               </span>
             </div>
-            <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
+            <div className="h-1.5 overflow-hidden rounded-full bg-neutral-100 sm:h-2">
               <div
                 className={cn(
                   "h-full rounded-full transition-all duration-500",
@@ -118,25 +118,25 @@ export function TripCard({ trip, isCompleted = false }: TripCardProps) {
             </div>
           </div>}
 
-          <div className="flex items-center justify-between pt-4 border-t border-neutral-100 mt-auto">
+          <div className="mt-auto flex items-center justify-between border-t border-neutral-100 pt-3 sm:pt-4">
             {!isCompleted && (
-              <span className="font-heading font-bold text-heading-md text-primary-700">
+              <span className="font-heading text-lg font-bold text-primary-700 sm:text-heading-md">
                 {formatCurrency(trip.price)}
                 <span className="font-normal text-body-sm text-neutral-500">/person</span>
               </span>
             )}
             {isCompleted ? (
-              <span className="inline-flex items-center gap-1.5 px-4 py-2 text-body-sm font-medium text-neutral-700 bg-neutral-100 rounded-xl group-hover:bg-neutral-200 transition-colors">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors group-hover:bg-neutral-200 sm:px-4 sm:py-2 sm:text-body-sm">
                 View Trip
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
             ) : trip.seats_left > 0 ? (
-              <span className="inline-flex items-center gap-1.5 px-4 py-2 text-body-sm font-medium text-primary-700 bg-primary-50 rounded-xl hover:bg-primary-100 transition-colors group">
+              <span className="group inline-flex items-center gap-1.5 rounded-xl bg-primary-50 px-3 py-1.5 text-xs font-medium text-primary-700 transition-colors hover:bg-primary-100 sm:px-4 sm:py-2 sm:text-body-sm">
                 Book Now
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
             ) : (
-              <span className="px-4 py-2 text-body-sm font-medium text-neutral-400 bg-neutral-100 rounded-xl cursor-not-allowed">
+              <span className="cursor-not-allowed rounded-xl bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-400 sm:px-4 sm:py-2 sm:text-body-sm">
                 Fully Booked
               </span>
             )}
