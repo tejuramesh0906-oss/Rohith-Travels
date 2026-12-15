@@ -59,14 +59,21 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
     <section className="relative flex min-h-[calc(100svh-4.5rem)] items-start justify-center overflow-hidden bg-neutral-950 sm:min-h-screen sm:items-center" aria-labelledby="hero-title">
       <div className="absolute inset-0 z-0 bg-neutral-950">
         {heroVideoId ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${heroVideoId}?${youtubeParams.toString()}`}
-            title="Homepage background video"
-            loading="eager"
-            className="hero-youtube-frame pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-            allow="autoplay; encrypted-media; picture-in-picture"
-            tabIndex={-1}
-          />
+          <>
+            <div
+              className="absolute inset-0 bg-cover bg-center sm:hidden"
+              style={{ backgroundImage: `url(https://img.youtube.com/vi/${heroVideoId}/maxresdefault.jpg)` }}
+              aria-hidden="true"
+            />
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${heroVideoId}?${youtubeParams.toString()}`}
+              title="Homepage background video"
+              loading="eager"
+              className="hero-youtube-frame pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 sm:block"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              tabIndex={-1}
+            />
+          </>
         ) : heroVideoFileUrl ? (
           <video
             className="absolute inset-0 h-full w-full scale-[1.08] object-cover sm:scale-[1.15]"
@@ -135,7 +142,7 @@ export function Hero({ settings }: { settings: SettingsKeys }) {
             {taglineParts?.[1].trim() ? (
               <>
                 <span className="block">{taglineParts[1].trim()}</span>
-                <span className="block whitespace-nowrap text-[clamp(1.15rem,4.8vw,4rem)] leading-tight sm:text-[clamp(2rem,4.6vw,4rem)]">
+                <span className="block text-[clamp(1.15rem,4.8vw,4rem)] leading-tight sm:text-[clamp(2rem,4.6vw,4rem)]">
                   {taglineParts[2]}
                 </span>
               </>

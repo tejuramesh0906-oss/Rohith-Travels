@@ -131,11 +131,6 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: auto;
-}
-
-body.desktop-site {
-  min-width: 1280px;
 }
 
 body {
@@ -149,6 +144,21 @@ body {
 .hero-youtube-frame {
   width: max(115vw, 204.45vh);
   height: max(64.69vw, 115vh);
+}
+
+@media (max-width: 639px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .hero-youtube-frame {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    scale: 1.08;
+  }
+
 }
 
 ::selection {
